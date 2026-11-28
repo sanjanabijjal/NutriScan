@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>NutriScan – Smart Food Analyzer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Professional font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ========= EASY CUSTOMIZATION ========= */
+    :root {
+      /* Colors */
+      --color-bg: #020617;
+      --color-bg-soft: rgba(15, 23, 42, 0.9);
+      --color-bg-card: rgba(15, 23, 42, 0.9);
+      --color-primary: #22c55e;
+      --color-primary-soft: rgba(34, 197, 94, 0.12);
+      --color-accent: #38bdf8;
+      --color-text: #f9fafb;
+      --color-muted: #9ca3af;
+      --color-danger: #f97373;
+
+      /* Typography */
+      --font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      --font-size-base: 15px;
+      --font-size-heading: 26px;
+      --font-size-subheading: 18px;
+      --font-size-small: 13px;
+
+      /* Buttons */
+      --button-font-size: 14px;
+      --button-padding-y: 0.55rem;
+      --button-padding-x: 1.1rem;
+      --button-radius: 999px;
+
+      /* Cards */
+      --card-radius: 20px;
+      --card-padding: 1.4rem;
+      --card-gap: 1.25rem;
+
+      /* Shadows */
+      --shadow-soft: 0 18px 35px rgba(15, 23, 42, 0.7);
+      --shadow-strong: 0 28px 70px rgba(15, 23, 42, 0.95);
+    }
+
+    /* ========= GLOBAL ========= */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-family);
+      font-size: var(--font-size-base);
+      color: var(--color-text);
+      background:
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.35), transparent 55%),
+        radial-gradient(circle at bottom right, rgba(34, 197, 94, 0.5), transparent 55%),
+        #020617;
+      background-attachment: fixed;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* global background texture from your AI image */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        url("assets/bg-texture.jpg"),
+        radial-gradient(circle at top, rgba(148, 163, 184, 0.18), transparent 55%);
+      background-size: cover, 120% 120%;
+      background-position: center, top;
+      opacity: 0.35;
+      mix-blend-mode: soft-light;
+      pointer-events: none;
+      z-index: -2;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    a {
+      color: var(--color-accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* ========= LAYOUT ========= */
+    header {
+      padding: 0.9rem 1.5rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      backdrop-filter: blur(20px);
+      background: linear-gradient(
+        to right,
+        rgba(15, 23, 42, 0.96),
+        rgba(15, 23, 42, 0.8)
+      );
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 12px;
+      background:
+        conic-gradient(from 140deg, #22c55e, #38bdf8, #22c55e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      color: #022c22;
+      font-weight: 800;
+      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.95);
+    }
+
+    .brand-text-main {
+      font-size: 17px;
+    }
+
+    .brand-text-sub {
+      font-size: 11px;
+      color: var(--color-muted);
+    }
+
+    header .right-info {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-size: var(--font-size-small);
+      color: var(--color-muted);
+    }
+
+    main {
+      flex: 1;
+      padding: 1.7rem 1.5rem 1.5rem;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+      header {
+        padding-inline: 1rem;
+      }
+      main {
+        padding: 1.2rem 1rem 1rem;
+      }
+    }
+
+    /* ========= UTILS ========= */
+    .badge {
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: var(--color-muted);
+      background: rgba(15, 23, 42, 0.92);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25);
+    }
+
+    .pill {
+      border-radius: 999px;
+      padding: 0.25rem 0.8rem;
+      font-size: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: var(--color-muted);
+      background: rgba(15, 23, 42, 0.84);
+      display: inline-flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+
+    .grid {
+      display: grid;
+      gap: var(--card-gap);
+    }
+
+    @media (min-width: 900px) {
+      .grid-cols-2 {
+        grid-template-columns: 1.1fr 1fr;
+      }
+      .grid-cols-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    /* ========= CARDS / GLASS ========= */
+    .card {
+      position: relative;
+      border-radius: var(--card-radius);
+      padding: var(--card-padding);
+      background: radial-gradient(
+          circle at top left,
+          rgba(56, 189, 248, 0.18),
+          transparent 60%
+        ),
+        radial-gradient(
+          circle at bottom right,
+          rgba(34, 197, 94, 0.18),
+          transparent 60%
+        ),
+        rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+      backdrop-filter: blur(22px);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.06;
+      background-image: url("assets/pattern-veggies.png");
+      background-size: 260px;
+      background-repeat: repeat;
+      mix-blend-mode: soft-light;
+      pointer-events: none;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.7rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-title {
+      font-size: var(--font-size-subheading);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card-subtitle {
+      font-size: var(--font-size-small);
+      color: var(--color-muted);
+      margin-bottom: 0.6rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-body {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    /* ========= BUTTONS & INPUTS ========= */
+    .btn {
+      border: none;
+      cursor: pointer;
+      border-radius: var(--button-radius);
+      padding: var(--button-padding-y) var(--button-padding-x);
+      font-size: var(--button-font-size);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      white-space: nowrap;
+      transition:
+        transform 0.12s ease,
+        box-shadow 0.12s ease,
+        background 0.16s ease,
+        opacity 0.12s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #022c22;
+      box-shadow: 0 14px 35px rgba(34, 197, 94, 0.45);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 45px rgba(34, 197, 94, 0.6);
+    }
+
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--color-text);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: rgba(15, 23, 42, 1);
+      transform: translateY(-1px);
+    }
+
+    .btn-sm {
+      padding: 0.35rem 0.8rem;
+      font-size: 12px;
+    }
+
+    .btn-tab {
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--color-muted);
+      padding: 0.45rem 0.95rem;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      white-space: nowrap;
+    }
+
+    .btn-tab-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.6);
+    }
+
+    .btn-tab.active {
+      background: rgba(15, 23, 42, 0.96);
+      border-color: rgba(34, 197, 94, 0.8);
+      color: var(--color-text);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.85);
+    }
+
+    .btn-tab.active .btn-tab-dot {
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.26);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+      transform: none;
+      box-shadow: none;
+    }
+
+    label {
+      display: block;
+      font-size: var(--font-size-small);
+      margin-bottom: 0.25rem;
+      color: var(--color-muted);
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.52);
+      background: rgba(15, 23, 42, 0.9);
+      padding: 0.45rem 0.7rem;
+      font-size: var(--font-size-base);
+      color: var(--color-text);
+      outline: none;
+      transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease,
+        background 0.15s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: rgba(34, 197, 94, 0.9);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.5);
+      background: rgba(15, 23, 42, 0.98);
+    }
+
+    textarea {
+      min-height: 58px;
+      resize: vertical;
+    }
+
+    input[type="file"] {
+      padding: 0.4rem 0.5rem;
+      font-size: 13px;
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 640px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      margin-bottom: 0.6rem;
+    }
+
+    /* ========= AUTH VIEW / HERO ========= */
+    #auth-view {
+      display: grid;
+      gap: var(--card-gap);
+    }
+
+    @media (min-width: 900px) {
+      #auth-view {
+        grid-template-columns: 1.1fr 1fr;
+      }
+    }
+
+    .hero-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    @media (max-width: 900px) {
+      .hero-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hero-title {
+      font-size: var(--font-size-heading);
+      font-weight: 650;
+      letter-spacing: 0.01em;
+      margin-bottom: 0.3rem;
+    }
+
+    .hero-highlight {
+      background: linear-gradient(to right, #22c55e, #38bdf8);
+      -webkit-background-clip: text;
+      color: transparent;
+      font-weight: 700;
+    }
+
+    .hero-sub {
+      font-size: 14px;
+      color: var(--color-muted);
+    }
+
+    .hero-points {
+      margin-top: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .hero-point {
+      font-size: 12px;
+      color: var(--color-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    .hero-point-bullet {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.9);
+    }
+
+    .hero-visual {
+      border-radius: 18px;
+      overflow: hidden;
+      position: relative;
+      min-height: 190px;
+      background:
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.4), transparent 55%),
+        radial-gradient(circle at bottom right, rgba(34, 197, 94, 0.55), transparent 55%),
+        #020617;
+      box-shadow: var(--shadow-strong);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      isolation: isolate;
+    }
+
+    .hero-visual::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: url("assets/hero-nutrition.jpg");
+      background-size: cover;
+      background-position: center;
+      opacity: 0.82;
+      mix-blend-mode: normal;
+      z-index: -2;
+    }
+
+    .hero-visual::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(15, 23, 42, 0.92),
+        rgba(15, 23, 42, 0.2)
+      );
+      z-index: -1;
+    }
+
+    .hero-visual-content {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 0.8rem;
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      font-size: 13px;
+    }
+
+    .hero-stat-label {
+      color: var(--color-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .hero-stat-value {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .hero-pill {
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      font-size: 11px;
+      background: rgba(15, 23, 42, 0.85);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    /* ========= APP VIEW ========= */
+    #app-view {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      margin-top: 0.3rem;
+    }
+
+    .app-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+    }
+
+    .app-user {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .app-user span:first-child {
+      font-size: 13px;
+      color: var(--color-muted);
+    }
+
+    .app-user span:last-child {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .tabs-container {
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      padding: 0.25rem;
+      box-shadow: var(--shadow-soft);
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .tabs-container::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tabs-row {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 0.3rem;
+    }
+
+    .tabs-panel {
+      display: none;
+    }
+
+    .tabs-panel.active {
+      display: block;
+    }
+
+    /* ========= SCORES & STATUS ========= */
+    .score-badge {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.65);
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.3rem;
+    }
+
+    .score-value {
+      font-size: 19px;
+      color: #22c55e;
+    }
+
+    .verdict-chip {
+      font-size: 13px;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    .verdict-good {
+      color: #bbf7d0;
+      border-color: rgba(34, 197, 94, 0.8);
+      background: rgba(22, 163, 74, 0.15);
+    }
+
+    .verdict-bad {
+      color: #fecaca;
+      border-color: rgba(248, 113, 113, 0.78);
+      background: rgba(248, 113, 113, 0.17);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.22rem 0.7rem;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.65);
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    /* ========= HISTORY ========= */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .history-item {
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      padding: 0.65rem 0.75rem;
+      background: rgba(15, 23, 42, 0.94);
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      align-items: baseline;
+      font-size: 13px;
+    }
+
+    .history-file {
+      color: var(--color-muted);
+      font-size: 12px;
+    }
+
+    .history-date {
+      color: var(--color-muted);
+      font-size: 12px;
+    }
+
+    /* ========= TABLES ========= */
+    .nutri-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 0.4rem;
+    }
+
+    .nutri-table th,
+    .nutri-table td {
+      border-bottom: 1px solid rgba(55, 65, 81, 0.85);
+      padding: 0.25rem 0.25rem;
+    }
+
+    .nutri-table th {
+      text-align: left;
+      color: var(--color-muted);
+      font-weight: 500;
+    }
+
+    .nutri-table tr:last-child th,
+    .nutri-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* ========= ALERTS ========= */
+    .alert {
+      border-radius: 10px;
+      padding: 0.45rem 0.6rem;
+      font-size: 13px;
+      margin-top: 0.45rem;
+    }
+
+    .alert-success {
+      background: rgba(22, 163, 74, 0.15);
+      border: 1px solid rgba(22, 163, 74, 0.6);
+      color: #bbf7d0;
+    }
+
+    .alert-error {
+      background: rgba(248, 113, 113, 0.15);
+      border: 1px solid rgba(248, 113, 113, 0.75);
+      color: #fecaca;
+    }
+
+    .small-note {
+      font-size: 11px;
+      color: var(--color-muted);
+    }
+
+    footer {
+      padding: 0.8rem 1.5rem 1.1rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      font-size: 11px;
+      color: var(--color-muted);
+      text-align: center;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(16px);
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-logo">N</div>
+      <div>
+        <div class="brand-text-main">NutriScan</div>
+        <div class="brand-text-sub">Smart Nutrition &amp; Food Health Analyzer</div>
+      </div>
+    </div>
+    <div class="right-info">
+      <span class="badge">
+        <span class="badge-dot"></span>
+        Flask API Connected
+      </span>
+      <span id="header-username" class="hidden pill">
+        <span class="pill-dot"></span>
+        <span id="header-username-text"></span>
+      </span>
+    </div>
+  </header>
+
+  <main>
+    <!-- ======== AUTH VIEW ======== -->
+    <section id="auth-view">
+      <div class="card">
+        <div class="card-body">
+          <div class="hero-layout">
+            <div class="hero-copy">
+              <div class="hero-title">
+                Read your food,
+                <span class="hero-highlight">not just the label.</span>
+              </div>
+              <p class="hero-sub">
+                Upload a packaged food label or a cooked meal photo. NutriScan reads the label,
+                scores it for you, and highlights what matters for your health profile and goals.
+              </p>
+
+              <div class="hero-points">
+                <div class="hero-point">
+                  <div class="hero-point-bullet"></div>
+                  OCR-powered label reading
+                </div>
+                <div class="hero-point">
+                  <div class="hero-point-bullet"></div>
+                  Personalized health score &amp; verdict
+                </div>
+                <div class="hero-point">
+                  <div class="hero-point-bullet"></div>
+                  Allergy &amp; condition aware analysis
+                </div>
+                <div class="hero-point">
+                  <div class="hero-point-bullet"></div>
+                  Structured history of all your scans
+                </div>
+              </div>
+
+              <div style="margin-top:1rem; font-size:11px; color:var(--color-muted);">
+                You can tweak <strong>font sizes</strong>, <strong>button sizes</strong> and
+                <strong>colors</strong> in the <code>:root</code> section at the top of this file.
+              </div>
+            </div>
+
+            <div class="hero-visual">
+              <div class="hero-visual-content">
+                <div class="hero-stats">
+                  <div class="hero-stat-label">Today’s scans</div>
+                  <div class="hero-stat-value">3</div>
+                  <div class="small-note">Keep going — consistency builds better choices.</div>
+                </div>
+                <div>
+                  <div class="hero-pill">
+                    <span class="pill-dot"></span>
+                    <span>Average score today: <strong>7.8 / 10</strong></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div> <!-- hero-layout -->
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Login or sign up</div>
+          <span class="pill">
+            <span class="pill-dot"></span>
+            Create your personal nutrition profile
+          </span>
+        </div>
+        <div class="card-body">
+          <form id="login-form">
+            <div class="form-group">
+              <label for="login-username">Username</label>
+              <input id="login-username" type="text" required />
+            </div>
+            <div class="form-group">
+              <label for="login-password">Password</label>
+              <input id="login-password" type="password" required />
+            </div>
+            <button type="submit" class="btn btn-primary" id="login-btn">
+              Log in
+            </button>
+          </form>
+          <div id="login-message"></div>
+
+          <hr style="border:none; border-top:1px solid rgba(148,163,184,0.35); margin:0.95rem 0;" />
+
+          <form id="signup-form">
+            <div class="form-group">
+              <label for="signup-username">New username</label>
+              <input id="signup-username" type="text" required />
+            </div>
+            <div class="form-group">
+              <label for="signup-password">New password</label>
+              <input id="signup-password" type="password" required />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="signup-age">Age</label>
+                <input id="signup-age" type="number" min="1" />
+              </div>
+              <div class="form-group">
+                <label for="signup-gender">Gender</label>
+                <select id="signup-gender">
+                  <option value="">Select</option>
+                  <option>Female</option>
+                  <option>Male</option>
+                  <option>Other</option>
+                  <option>Prefer not to say</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="signup-height">Height (cm)</label>
+                <input id="signup-height" type="number" step="0.1" />
+              </div>
+              <div class="form-group">
+                <label for="signup-weight">Weight (kg)</label>
+                <input id="signup-weight" type="number" step="0.1" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="signup-conditions">
+                Health conditions (comma separated, e.g. diabetes, hypertension)
+              </label>
+              <input id="signup-conditions" type="text" />
+            </div>
+            <div class="form-group">
+              <label for="signup-allergies">
+                Allergies (comma separated, e.g. peanuts, milk)
+              </label>
+              <input id="signup-allergies" type="text" />
+            </div>
+            <button type="submit" class="btn btn-ghost" id="signup-btn">
+              Create account
+            </button>
+          </form>
+          <div id="signup-message"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== APP VIEW ======== -->
+    <section id="app-view" class="hidden">
+      <div class="app-top">
+        <div class="app-user">
+          <span>Logged in as</span>
+          <span id="app-username"></span>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <button id="refresh-history-btn" class="btn btn-ghost btn-sm">
+            Refresh history
+          </button>
+          <button id="logout-btn" class="btn btn-ghost btn-sm">
+            Log out
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs-container">
+        <div class="tabs-row">
+          <button class="btn-tab active" data-tab="dashboard">
+            <span class="btn-tab-dot"></span> Overview
+          </button>
+          <button class="btn-tab" data-tab="profile">
+            <span class="btn-tab-dot"></span> Profile
+          </button>
+          <button class="btn-tab" data-tab="scan-label">
+            <span class="btn-tab-dot"></span> Packaged Food
+          </button>
+          <button class="btn-tab" data-tab="cooked-meal">
+            <span class="btn-tab-dot"></span> Cooked Meal
+          </button>
+          <button class="btn-tab" data-tab="history">
+            <span class="btn-tab-dot"></span> History
+          </button>
+        </div>
+      </div>
+
+      <!-- Panels -->
+      <section id="tab-dashboard" class="tabs-panel active">
+        <div class="grid grid-cols-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Quick start</div>
+              <span class="badge">Step 1–4</span>
+            </div>
+            <div class="card-body">
+              <ol style="padding-left:1.1rem; margin:0; font-size:13px;">
+                <li>Update your <strong>health profile</strong> with conditions &amp; allergies.</li>
+                <li>Go to <strong>Packaged Food</strong>, upload a label photo, and submit.</li>
+                <li>Review your <strong>score, verdict, and reasons</strong> from the backend.</li>
+                <li>Open <strong>History</strong> to see how your choices evolve over time.</li>
+              </ol>
+              <p class="small-note" style="margin-top:0.4rem;">
+                All data shown comes from your Flask backend:
+                <code>/signup</code>, <code>/login</code>, <code>/profile</code>,
+                <code>/scan_label</code>, <code>/api/cooked-meal</code>, and
+                <code>/history/&lt;username&gt;</code>.
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Last scan summary</div>
+              <span class="badge">Auto-updated</span>
+            </div>
+            <div class="card-body" id="dashboard-last-scan">
+              <p class="small-note">
+                Once you scan a label or cooked meal, a quick summary will appear here with the
+                latest score and verdict.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-profile" class="tabs-panel">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Health profile</div>
+            <span class="badge">/profile</span>
+          </div>
+          <div class="card-body">
+            <form id="profile-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="profile-dob">Date of birth</label>
+                  <input id="profile-dob" type="date" />
+                </div>
+                <div class="form-group">
+                  <label for="profile-gender">Gender</label>
+                  <select id="profile-gender">
+                    <option value="">Select</option>
+                    <option>Female</option>
+                    <option>Male</option>
+                    <option>Other</option>
+                    <option>Prefer not to say</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="profile-height">Height (cm)</label>
+                  <input id="profile-height" type="number" step="0.1" />
+                </div>
+                <div class="form-group">
+                  <label for="profile-weight">Weight (kg)</label>
+                  <input id="profile-weight" type="number" step="0.1" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="profile-conditions">
+                  Health conditions (comma separated)
+                </label>
+                <input id="profile-conditions" type="text" />
+              </div>
+
+              <div class="form-group">
+                <label for="profile-allergies">
+                  Allergies (comma separated)
+                </label>
+                <input id="profile-allergies" type="text" />
+              </div>
+
+              <button type="submit" class="btn btn-primary" id="profile-save-btn">
+                Save profile
+              </button>
+            </form>
+            <div id="profile-message"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-scan-label" class="tabs-panel">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Scan packaged food label</div>
+            <span class="badge">/scan_label</span>
+          </div>
+          <div class="card-body">
+            <form id="label-form">
+              <div class="form-group">
+                <label for="label-image">Upload label image (field "image")</label>
+                <input id="label-image" type="file" accept="image/*" required />
+              </div>
+              <button type="submit" class="btn btn-primary" id="label-scan-btn">
+                Scan label
+              </button>
+              <div class="small-note" style="margin-top:0.45rem;">
+                Sends a <strong>multipart/form-data</strong> POST request with
+                <code>image</code> (file) and <code>username</code> to
+                <code>/scan_label</code>.
+              </div>
+            </form>
+            <div id="label-result" style="margin-top:0.75rem;"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-cooked-meal" class="tabs-panel">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Analyze cooked meal</div>
+            <span class="badge">/api/cooked-meal</span>
+          </div>
+          <div class="card-body">
+            <form id="cooked-form">
+              <div class="form-group">
+                <label for="cooked-image">Upload cooked meal image (field "image")</label>
+                <input id="cooked-image" type="file" accept="image/*" required />
+              </div>
+              <button type="submit" class="btn btn-primary" id="cooked-btn">
+                Analyze cooked meal
+              </button>
+              <div class="small-note" style="margin-top:0.45rem;">
+                This calls the backend’s <code>analyze_cooked_meal</code> via
+                <code>/api/cooked-meal</code>.
+              </div>
+            </form>
+            <div id="cooked-result" style="margin-top:0.75rem;"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-history" class="tabs-panel">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Scan history</div>
+            <span class="badge">/history/&lt;username&gt;</span>
+          </div>
+          <div class="card-body">
+            <p class="small-note">
+              Displays saved scans from the <code>scans</code> table: score, verdict, reasons,
+              and parsed nutrition values.
+            </p>
+            <div id="history-container" class="history-list"></div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+
+  <script>
+    // ======= CONFIG: change this if your backend runs elsewhere =======
+    const API_BASE = "http://127.0.0.1:5001";
+
+    let currentUsername = null;
+    let lastScanSummary = null;
+
+    // ======= UTILS =======
+    function setView(isLoggedIn) {
+      const auth = document.getElementById("auth-view");
+      const app = document.getElementById("app-view");
+      const headerUser = document.getElementById("header-username");
+      const headerUserText = document.getElementById("header-username-text");
+
+      if (isLoggedIn && currentUsername) {
+        auth.classList.add("hidden");
+        app.classList.remove("hidden");
+        headerUser.classList.remove("hidden");
+        headerUserText.textContent = currentUsername;
+        document.getElementById("app-username").textContent = currentUsername;
+        document.getElementById("login-message").innerHTML = "";
+      } else {
+        auth.classList.remove("hidden");
+        app.classList.add("hidden");
+        headerUser.classList.add("hidden");
+        headerUserText.textContent = "";
+      }
+    }
+
+    function showMessage(el, text, type) {
+      if (!el) return;
+      if (!text) {
+        el.innerHTML = "";
+        return;
+      }
+      const cls = type === "error" ? "alert alert-error" : "alert alert-success";
+      el.innerHTML = '<div class="' + cls + '">' + text + "</div>";
+    }
+
+    function parseCommaList(str) {
+      if (!str) return [];
+      return str
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    function renderNutritionTable(numeric) {
+      if (!numeric || typeof numeric !== "object") {
+        return "<p class='small-note'>No numeric nutrition data.</p>";
+      }
+      const rows = Object.entries(numeric).map(function ([key, value]) {
+        return "<tr><th>" + key + "</th><td>" + value + "</td></tr>";
+      });
+      return (
+        '<table class="nutri-table">' +
+        "<thead><tr><th>Nutrient</th><th>Value</th></tr></thead>" +
+        "<tbody>" +
+        rows.join("") +
+        "</tbody></table>"
+      );
+    }
+
+    function renderReasons(reasons) {
+      if (!reasons || reasons.length === 0) {
+        return "<p class='small-note'>No additional reasons provided.</p>";
+      }
+      return (
+        '<ul style="padding-left:1rem; margin:0.25rem 0; font-size:13px;">' +
+        reasons.map((r) => "<li>" + r + "</li>").join("") +
+        "</ul>"
+      );
+    }
+
+    function updateDashboardLastScan(info) {
+      lastScanSummary = info;
+      const el = document.getElementById("dashboard-last-scan");
+      if (!info) {
+        el.innerHTML =
+          '<p class="small-note">No scans yet. Once you scan, a quick summary appears here.</p>';
+        return;
+      }
+      const verdictClass =
+        info.verdict && info.verdict.toLowerCase().includes("bad")
+          ? "verdict-chip verdict-bad"
+          : "verdict-chip verdict-good";
+
+      el.innerHTML =
+        '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.3rem;">' +
+        '<span class="score-badge">Score <span class="score-value">' +
+        (info.score ?? "?") +
+        "</span></span>" +
+        '<span class="' +
+        verdictClass +
+        '">' +
+        (info.verdict ?? "No verdict") +
+        "</span></div>" +
+        '<div class="small-note">Last update: <strong>' +
+        new Date().toLocaleString() +
+        "</strong></div>" +
+        '<div style="margin-top:0.4rem;">' +
+        '<div style="font-size:13px; margin-bottom:0.2rem;">Reasons:</div>' +
+        renderReasons(info.reasons || []) +
+        "</div>";
+    }
+
+    function setActiveTab(tabId) {
+      document.querySelectorAll(".btn-tab").forEach(function (btn) {
+        btn.classList.toggle("active", btn.dataset.tab === tabId);
+      });
+      document.querySelectorAll(".tabs-panel").forEach(function (panel) {
+        panel.classList.toggle("active", panel.id === "tab-" + tabId);
+      });
+    }
+
+    // ======= API CALLS =======
+    async function apiSignup(username, password, profile) {
+      const res = await fetch(API_BASE + "/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: username,
+          password: password,
+          profile: profile || {},
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Signup failed");
+      }
+      return data;
+    }
+
+    async function apiLogin(username, password) {
+      const res = await fetch(API_BASE + "/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: username, password: password }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Login failed");
+      }
+      return data;
+    }
+
+    async function apiUpdateProfile(username, profile) {
+      const res = await fetch(API_BASE + "/profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: username,
+          profile: profile,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Profile update failed");
+      }
+      return data;
+    }
+
+    async function apiScanLabel(username, file) {
+      const formData = new FormData();
+      formData.append("image", file);
+      formData.append("username", username);
+      const res = await fetch(API_BASE + "/scan_label", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Scan failed");
+      }
+      return data;
+    }
+
+    async function apiCookedMeal(file) {
+      const formData = new FormData();
+      formData.append("image", file);
+      const res = await fetch(API_BASE + "/api/cooked-meal", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.error) {
+        throw new Error(data.error || "Cooked meal analysis failed");
+      }
+      return data;
+    }
+
+    async function apiHistory(username) {
+      const res = await fetch(API_BASE + "/history/" + encodeURIComponent(username));
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "History fetch failed");
+      }
+      return data.scans || [];
+    }
+
+    // ======= DOM / EVENTS =======
+    document.addEventListener("DOMContentLoaded", function () {
+      // Tabs
+      document.querySelectorAll(".btn-tab").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setActiveTab(btn.dataset.tab);
+        });
+      });
+
+      // Login form
+      const loginForm = document.getElementById("login-form");
+      const loginMsg = document.getElementById("login-message");
+      const loginBtn = document.getElementById("login-btn");
+
+      loginForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const username = document.getElementById("login-username").value.trim();
+        const password = document.getElementById("login-password").value;
+        if (!username || !password) {
+          showMessage(loginMsg, "Please enter username and password.", "error");
+          return;
+        }
+        loginBtn.disabled = true;
+        showMessage(loginMsg, "Logging in...", "success");
+        try {
+          await apiLogin(username, password);
+          currentUsername = username;
+          setView(true);
+          updateDashboardLastScan(null);
+          await loadHistory(); // initial history fetch
+          showMessage(loginMsg, "");
+        } catch (err) {
+          showMessage(loginMsg, err.message, "error");
+        } finally {
+          loginBtn.disabled = false;
+        }
+      });
+
+      // Signup form
+      const signupForm = document.getElementById("signup-form");
+      const signupMsg = document.getElementById("signup-message");
+      const signupBtn = document.getElementById("signup-btn");
+
+      signupForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const username = document.getElementById("signup-username").value.trim();
+        const password = document.getElementById("signup-password").value;
+        const age = document.getElementById("signup-age").value;
+        const gender = document.getElementById("signup-gender").value;
+        const height = document.getElementById("signup-height").value;
+        const weight = document.getElementById("signup-weight").value;
+        const conditions = parseCommaList(
+          document.getElementById("signup-conditions").value
+        );
+        const allergies = parseCommaList(
+          document.getElementById("signup-allergies").value
+        );
+
+        if (!username || !password) {
+          showMessage(signupMsg, "Username and password are required.", "error");
+          return;
+        }
+
+        const profile = {
+          age: age ? Number(age) : undefined,
+          gender: gender || undefined,
+          height_cm: height ? Number(height) : undefined,
+          weight_kg: weight ? Number(weight) : undefined,
+          health_conditions: conditions,
+          allergies: allergies,
+        };
+
+        signupBtn.disabled = true;
+        showMessage(signupMsg, "Creating account...", "success");
+        try {
+          await apiSignup(username, password, profile);
+          showMessage(
+            signupMsg,
+            "Account created successfully. You can now log in.",
+            "success"
+          );
+        } catch (err) {
+          showMessage(signupMsg, err.message, "error");
+        } finally {
+          signupBtn.disabled = false;
+        }
+      });
+
+      // Logout
+      document.getElementById("logout-btn").addEventListener("click", function () {
+        currentUsername = null;
+        lastScanSummary = null;
+        setView(false);
+      });
+
+      // Profile form
+      const profileForm = document.getElementById("profile-form");
+      const profileMsg = document.getElementById("profile-message");
+      const profileBtn = document.getElementById("profile-save-btn");
+
+      profileForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        if (!currentUsername) {
+          showMessage(profileMsg, "You must be logged in.", "error");
+          return;
+        }
+
+        const dob = document.getElementById("profile-dob").value;
+        const gender = document.getElementById("profile-gender").value;
+        const height = document.getElementById("profile-height").value;
+        const weight = document.getElementById("profile-weight").value;
+        const conditions = parseCommaList(
+          document.getElementById("profile-conditions").value
+        );
+        const allergies = parseCommaList(
+          document.getElementById("profile-allergies").value
+        );
+
+        const profile = {
+          dob: dob || undefined,
+          gender: gender || undefined,
+          height_cm: height ? Number(height) : undefined,
+          weight_kg: weight ? Number(weight) : undefined,
+          health_conditions: conditions,
+          allergies: allergies,
+        };
+
+        profileBtn.disabled = true;
+        showMessage(profileMsg, "Saving profile...", "success");
+        try {
+          await apiUpdateProfile(currentUsername, profile);
+          showMessage(profileMsg, "Profile updated successfully.", "success");
+        } catch (err) {
+          showMessage(profileMsg, err.message, "error");
+        } finally {
+          profileBtn.disabled = false;
+        }
+      });
+
+      // Label scan
+      const labelForm = document.getElementById("label-form");
+      const labelMsg = document.getElementById("label-result");
+      const labelBtn = document.getElementById("label-scan-btn");
+
+      labelForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        if (!currentUsername) {
+          showMessage(labelMsg, "Please log in first.", "error");
+          return;
+        }
+        const fileInput = document.getElementById("label-image");
+        const file = fileInput.files[0];
+        if (!file) {
+          showMessage(labelMsg, "Please select an image.", "error");
+          return;
+        }
+
+        labelBtn.disabled = true;
+        showMessage(labelMsg, "Uploading and scanning label...", "success");
+        try {
+          const data = await apiScanLabel(currentUsername, file);
+          const verdictClass =
+            data.verdict && data.verdict.toLowerCase().includes("bad")
+              ? "verdict-chip verdict-bad"
+              : "verdict-chip verdict-good";
+
+          labelMsg.innerHTML =
+            '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">' +
+            '<span class="score-badge">Score <span class="score-value">' +
+            (data.score ?? "?") +
+            "</span></span>" +
+            '<span class="' +
+            verdictClass +
+            '">' +
+            (data.verdict ?? "No verdict") +
+            "</span></div>" +
+            '<div style="margin-bottom:0.4rem;">' +
+            '<div style="font-size:13px; margin-bottom:0.2rem;">Reasons:</div>' +
+            renderReasons(data.reasons || []) +
+            "</div>" +
+            '<details style="margin-top:0.4rem;">' +
+            '<summary style="cursor:pointer; font-size:13px;">View numeric nutrition breakdown</summary>' +
+            renderNutritionTable(data.numeric) +
+            "</details>" +
+            '<details style="margin-top:0.4rem;">' +
+            '<summary style="cursor:pointer; font-size:13px;">Raw parsed label JSON</summary>' +
+            '<pre style="font-size:11px; white-space:pre-wrap; background:rgba(15,23,42,0.9); padding:0.35rem; border-radius:8px; border:1px solid rgba(55,65,81,0.9); max-height:220px; overflow:auto;">' +
+            JSON.stringify(data.parsed, null, 2) +
+            "</pre></details>";
+
+          updateDashboardLastScan({
+            score: data.score,
+            verdict: data.verdict,
+            reasons: data.reasons,
+          });
+
+          await loadHistory();
+        } catch (err) {
+          showMessage(labelMsg, err.message, "error");
+        } finally {
+          labelBtn.disabled = false;
+        }
+      });
+
+      // Cooked meal
+      const cookedForm = document.getElementById("cooked-form");
+      const cookedMsg = document.getElementById("cooked-result");
+      const cookedBtn = document.getElementById("cooked-btn");
+
+      cookedForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const fileInput = document.getElementById("cooked-image");
+        const file = fileInput.files[0];
+        if (!file) {
+          showMessage(cookedMsg, "Please select an image.", "error");
+          return;
+        }
+
+        cookedBtn.disabled = true;
+        showMessage(cookedMsg, "Analyzing cooked meal...", "success");
+        try {
+          const data = await apiCookedMeal(file);
+          const healthStatus = data.health_status || "Unknown";
+
+          cookedMsg.innerHTML =
+            '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">' +
+            "<div>" +
+            '<div style="font-size:13px; color:var(--color-muted);">Food detected</div>' +
+            '<div style="font-size:16px; font-weight:600;">' +
+            (data.food_name ?? "Unknown") +
+            "</div></div>" +
+            '<span class="status-pill">Health status: <strong>' +
+            healthStatus +
+            "</strong></span></div>" +
+            '<div class="small-note" style="margin-bottom:0.4rem;">Model: <strong>' +
+            (data.model_used ?? "N/A") +
+            "</strong>, Confidence: <strong>" +
+            (data.confidence * 100).toFixed(1) +
+            "%</strong></div>" +
+            '<details style="margin-top:0.4rem;">' +
+            '<summary style="cursor:pointer; font-size:13px;">Nutrition breakdown</summary>' +
+            renderNutritionTable(data.numeric) +
+            "</details>" +
+            '<details style="margin-top:0.4rem;">' +
+            '<summary style="cursor:pointer; font-size:13px;">Raw nutrients text</summary>' +
+            '<pre style="font-size:11px; white-space:pre-wrap; background:rgba(15,23,42,0.9); padding:0.35rem; border-radius:8px; border:1px solid rgba(55,65,81,0.9); max-height:220px; overflow:auto;">' +
+            (data.nutrients_text ?? "No text returned.") +
+            "</pre></details>";
+
+          updateDashboardLastScan({
+            score: null,
+            verdict: "Health status: " + healthStatus,
+            reasons: ["Food detected: " + (data.food_name || "Unknown")],
+          });
+        } catch (err) {
+          showMessage(cookedMsg, err.message, "error");
+        } finally {
+          cookedBtn.disabled = false;
+        }
+      });
+
+      // History
+      document
+        .getElementById("refresh-history-btn")
+        .addEventListener("click", function () {
+          loadHistory();
+        });
+
+      async function loadHistory() {
+        const container = document.getElementById("history-container");
+        if (!currentUsername) {
+          container.innerHTML =
+            '<p class="small-note">Log in to view your scan history.</p>';
+          return;
+        }
+        container.innerHTML =
+          '<p class="small-note">Loading history from backend...</p>';
+        try {
+          const scans = await apiHistory(currentUsername);
+          if (!scans.length) {
+            container.innerHTML =
+              '<p class="small-note">No scans yet. Scan a label to see history here.</p>';
+            return;
+          }
+          container.innerHTML = scans
+            .map(function (scan) {
+              const verdictClass =
+                scan.verdict && scan.verdict.toLowerCase().includes("bad")
+                  ? "verdict-chip verdict-bad"
+                  : "verdict-chip verdict-good";
+              const created = scan.created_at
+                ? new Date(scan.created_at).toLocaleString()
+                : "Unknown time";
+              return (
+                '<div class="history-item">' +
+                '<div class="history-header">' +
+                "<div>" +
+                '<span class="score-badge">Score <span class="score-value">' +
+                (scan.score ?? "?") +
+                "</span></span>" +
+                '<span class="' +
+                verdictClass +
+                '" style="margin-left:0.35rem;">' +
+                (scan.verdict ?? "No verdict") +
+                "</span></div>" +
+                '<div class="history-date">' +
+                created +
+                "</div></div>" +
+                '<div class="history-file">File: <strong>' +
+                (scan.filename ?? "unknown") +
+                "</strong></div>" +
+                '<details style="margin-top:0.3rem;">' +
+                '<summary style="cursor:pointer; font-size:12px;">View details</summary>' +
+                '<div style="margin-top:0.3rem; font-size:13px;">' +
+                "<div>Reasons:</div>" +
+                renderReasons(scan.reasons || []) +
+                '<div style="margin-top:0.3rem;">Numeric nutrition:</div>' +
+                renderNutritionTable(scan.numeric) +
+                "</div></details></div>"
+              );
+            })
+            .join("");
+        } catch (err) {
+          container.innerHTML =
+            '<div class="alert alert-error">' + err.message + "</div>";
+        }
+      }
+
+      // expose in scope
+      window.loadHistory = loadHistory;
+
+      // Initial state
+      setView(false);
+      updateDashboardLastScan(null);
+    });
+  </script>
+</body>
+</html>
+
+ 
+</body>
+</html>
